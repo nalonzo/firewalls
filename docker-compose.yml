@@ -1,0 +1,61 @@
+networks:
+  wan:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24   # Red del host (puede cambiarse)
+  lan:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.1.0/24
+
+services:
+  router:
+    build: ./router
+    container_name: router_fw
+    hostname: router
+    networks:
+      wan:
+        ipv4_address: 172.20.0.2    # IP en la WAN (acceso al host)
+      lan:
+        ipv4_address: 172.20.1.1    # Gateway de la LAN
+    ports:
+      - "2222:22"                   # SSH del router (para administración)
+    volumes:
+      - logs_shared:/var/log/login  # Compartido con equipos para fail2ban
+    cap_add:
+      - NET_ADMIN                   # Necesario para nftables
+      - SYS_MODULE                  # Para cargar módulos del kernel
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+
+  equipo1:
+    build: ./equipo1
+    container_name: equipo1
+    hostname: equipo1
+    networks:
+      lan:
+        ipv4_address: 172.20.1.10
+    volumes:
+      - logs_shared:/var/log/login  # Montar el mismo volumen para logs
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+
+  equipo2:
+    build: ./equipo2
+    container_name: equipo2
+    hostname: equipo2
+    networks:
+      lan:
+        ipv4_address: 172.20.1.20
+    volumes:
+      - logs_shared:/var/log/login
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+
+volumes:
+  logs_shared:    # Volumen compartido para logs de login

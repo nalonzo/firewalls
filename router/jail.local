@@ -1,0 +1,11 @@
+[DEFAULT]
+bantime = 600
+findtime = 300
+maxretry = 4
+ignoreip = 127.0.0.1/8
+
+[login-failure]
+enabled = true
+filter = login
+logpath = /var/log/login/*.log
+action = iptables-multiport[name=Login, port="http,https", protocol=tcp]
